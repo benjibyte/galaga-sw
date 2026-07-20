@@ -19,3 +19,7 @@ I'm still learning Lua, so most of this session has just been reading documentat
 but *I now have the starship moving left and right with the arrow keys!*
 
 I need to scale up the graphics and then I can get some bullets blasting.
+
+# Entry 2 (Several months later)
+
+It has been a very long time since I have been able to work on this project! To the point that I might as well draft these scripts again from scratch. I might not have had to do this had I kept better documentation
