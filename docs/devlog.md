@@ -23,3 +23,9 @@ I need to scale up the graphics and then I can get some bullets blasting.
 # Entry 2 (Several months later)
 
 It has been a very long time since I have been able to work on this project! To the point that I might as well draft these scripts again from scratch. I might not have had to do this had I kept better documentation
+
+# Entry 3 (Even mroe months later!)
+
+With Chicken-Match finally finished, I can focus on this project! I am transitioning this to raylib with C because only then can I make it completely cross platform without using a game engine
+
+
