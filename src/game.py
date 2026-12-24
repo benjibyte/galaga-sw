@@ -12,10 +12,17 @@ SCREEN_COLOR = (23, 26, 38)
 PLAYER_SPEED = 180
 MAX_LAZERS = 8
 
+# Enemy Grid
+COL = 8
+START_X, START_Y = 100, 60
+STEP_X, STEP_Y = 16, 16
+
+
+# Pygame settings
 pygame.init()
-# Scaled game window
+    # Scaled game window
 screen_window = pygame.display.set_mode((WIDTH * SCALE, HEIGHT * SCALE))
-# The pixel art canvas
+    # The pixel art canvas
 canvas = pygame.Surface((WIDTH, HEIGHT))
 clock = pygame.time.Clock()
 
@@ -52,6 +59,9 @@ lazers = [
     }
     for _ in range(MAX_LAZERS) # List comprehension for the win!
 ]
+
+
+
 
 player_box = pygame.Rect(player_data["x"], player_data["y"], TILE_SIZE, TILE_SIZE)
 
