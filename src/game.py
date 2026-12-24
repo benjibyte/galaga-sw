@@ -33,7 +33,7 @@ CENTER_COL = (COL - 1) / 2.0
 RIGHT_BOUND = 304
 LEFT_BOUND = 16
 enemy_direction = 1 # postive 1 for right, and negative one for left
-enemy_speed = 2
+enemy_speed = 1
 
 
 # Pygame settings
@@ -60,23 +60,38 @@ enemy_surface = spritesheet["enemy"][0] # frame 0 of enemy spritesheet
 
 # Create logic
     # Players and their lazers
-player_lazers = {}
+player_lazers = []
 player_data = { # This is what I will manipulate to change the game logic "enemy1_data", "lazer3_data" etc...
     "x": 144.0,
     "y": 144.0, # These need to be stored as floats for sprite rendering purposes
     "surface": player_surface,
     "lazers": player_lazers
 }
-lazers = [
+player_lazers = [
     {
         "x": player_data["x"],
         "y": player_data["y"],
         "frame": 0,
         "collided": False,
-        "active": False
+        "active": False,
+        "surface": player_lazer_surface_frames
     }
     for _ in range(MAX_LAZERS) # List comprehension for the win!
 ]
+def fire(control=pygame.K_SPACE) -> bool: # Firing a lazer logic
+    if pygame.key.get_pressed()[control]:
+        print("fire")
+        # spawn a lazer
+        for lazer in player_lazers: # Look for the first non active lazer in the list
+            if lazer["active"] == False:
+                lazer["active"] = True
+                return True # Return true if found a lazer that is ready to be fired
+            else:
+                continue
+        return False # return false otherwise so we don't spam more lazer sprites than
+                     # there are lazer objects in the game loop.
+
+
     # Enemies and their lazers
 current_stage = STAGE_1
 enemies = []
@@ -105,11 +120,12 @@ for index, char in enumerate(current_stage):
 
 player_box = pygame.Rect(player_data["x"], player_data["y"], TILE_SIZE, TILE_SIZE)
 
-
+# GAME LOOP
 running = True
 while running:
     # Define frame dependant variables
     delta = clock.tick(60) / 1000.0
+
 
     # Quit
     for event in pygame.event.get():
@@ -125,11 +141,21 @@ while running:
     direction = get_movement(allow_y=False, allow_diagonal=False)
     player_data["x"] += direction.x * PLAYER_SPEED * delta
     player_box.x = round(player_data["x"])
+        # Fire Lazer
+    fire(pygame.K_SPACE)
+
 
         # Enemy logic
     for enemy in enemies:
         if enemy["alive"] and enemy["x"] > LEFT_BOUND:
-            enemy["x"] -=
+            enemy["x"] += enemy_direction * enemy_speed
+        else:
+            enemy_direction = 1
+
+        if enemy["alive"] and enemy["x"] < RIGHT_BOUND:
+            enemy["x"] += enemy_direction * enemy_speed
+        else:
+            enemy_direction = -1
 
 
 
@@ -138,6 +164,10 @@ while running:
     canvas.fill(SCREEN_COLOR)
         # Player
     canvas.blit(player_surface, player_box)
+        # Lazers
+    for lazer in player_lazers:
+        if lazer["active"] == True:
+            canvas.blit(lazer["surface"], player_box)
         # Enemies
     for enemy in enemies:
         if enemy["alive"]:
