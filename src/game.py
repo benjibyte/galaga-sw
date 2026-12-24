@@ -1,31 +1,88 @@
 import pygame
 from assets import *
+from topdown_player_movement import *
 
+# Constants
 WIDTH = 320
-HEIGHT = 180 
-SCALE = 3
+HEIGHT = 180
+SCALE = 2
 TILE_SIZE = 16
+SCREEN_COLOR = (23, 26, 38)
+
+PLAYER_SPEED = 180
+MAX_LAZERS = 8
 
 pygame.init()
-screen = pygame.display.set_mode((WIDTH, HEIGHT), pygame.SCALED | pygame.RESIZABLE)
+# Scaled game window
+screen_window = pygame.display.set_mode((WIDTH * SCALE, HEIGHT * SCALE))
+# The pixel art canvas
+canvas = pygame.Surface((WIDTH, HEIGHT))
 clock = pygame.time.Clock()
 
+
+# Setup optional GamePad Controls, otherwise controls are the Arrow Keys and Z, X
+# (geared towards Xbox, 8bitdo pro v3, and trimUI brick)
+
+
+
 # Load assets
-spritesheet = load_spritesheet("player", SPRITE_ATLAS, scale=3)
+spritesheet = load_spritesheet("assets/galaga-spritesheet.png", SPRITE_ATLAS, scale=1)
+player_surface = spritesheet["player"][0]
+player_lazer_surface_frames = spritesheet["player_lazer"]
 
-player_sprite = spritesheet["player"][0]
 
 
+
+
+# Create logic
+player_lazers = {}
+player_data = { # This is what I will manipulate to change the game logic "enemy1_data", "lazer3_data" etc...
+    "x": 144.0,
+    "y": 144.0, # These need to be stored as floats for sprite rendering purposes
+    "surface": player_surface,
+    "lazers": player_lazers
+}
+lazers = [
+    {
+        "x": player_data["x"],
+        "y": player_data["y"],
+        "frame": 0,
+        "collided": False,
+        "active": False
+    }
+    for _ in range(MAX_LAZERS) # List comprehension for the win!
+]
+
+player_box = pygame.Rect(player_data["x"], player_data["y"], TILE_SIZE, TILE_SIZE)
 
 running = True
 while running:
+    # Define frame dependant variables
+    delta = clock.tick(60) / 1000.0
 
     # Quit
     for event in pygame.event.get():
+
+        # Force Quit game
         if event.type == pygame.QUIT:
             running = False
 
-    screen.fill("black")
+    # Update game logic
+
+    # Player's direction, the data and then map data onto the collision box and render
+    # sprite at the box's location
+    direction = get_movement(allow_y=False, allow_diagonal=False)
+    player_data["x"] += direction.x * PLAYER_SPEED * delta
+    player_box.x = round(player_data["x"])
+
+
+
+    # Draw assets right here
+    canvas.fill(SCREEN_COLOR)
+    canvas.blit(player_surface, player_box)
+
+    # Render Canvas and all assets scaled onto the game window
+    pygame.transform.scale(canvas, screen_window.get_size(), screen_window)
 
     pygame.display.flip()
     clock.tick(60)

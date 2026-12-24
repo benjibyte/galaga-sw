@@ -30,7 +30,7 @@ def load_spritesheet(path, atlas, scale=3):
     for name, frames in atlas.items():
         sprites[name] = []
         for x, y, w, h in frames:
-            cut = spritesheet.subsurface.pygame.Rect(cut, (x, y, w, h))
+            cut = spritesheet.subsurface((x, y, w, h))
             scaled = pygame.transform.scale(cut, (w * scale, h * scale))
             sprites[name].append(scaled)
 
