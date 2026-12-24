@@ -1,4 +1,5 @@
 import pygame
+import math
 from assets import *
 from topdown_player_movement import *
 
@@ -14,8 +15,25 @@ MAX_LAZERS = 8
 
 # Enemy Grid
 COL = 8
-START_X, START_Y = 100, 60
+START_X, START_Y = 96, 16
 STEP_X, STEP_Y = 16, 16
+STAGE_1 = (
+    "B......B" # Large string containing wave/stage data for enemies. 8x4 grid. 32 total
+    "B.BBBB.B"
+    "B..BB..B"
+    "........"
+)
+STAGE_2 = (
+    "B.B..B.B" # Large string containing wave/stage data for enemies. 8x4 grid. 32 total
+    "B.BBBB.B"
+    "BB.BB.BB"
+    "...BB..."
+)
+CENTER_COL = (COL - 1) / 2.0
+RIGHT_BOUND = 304
+LEFT_BOUND = 16
+enemy_direction = 1 # postive 1 for right, and negative one for left
+enemy_speed = 2
 
 
 # Pygame settings
@@ -25,11 +43,10 @@ screen_window = pygame.display.set_mode((WIDTH * SCALE, HEIGHT * SCALE))
     # The pixel art canvas
 canvas = pygame.Surface((WIDTH, HEIGHT))
 clock = pygame.time.Clock()
-
+time_elapsed = 0.0
 
 # Setup optional GamePad Controls, otherwise controls are the Arrow Keys and Z, X
 # (geared towards Xbox, 8bitdo pro v3, and trimUI brick)
-
 
 
 # Load assets
@@ -37,11 +54,12 @@ spritesheet = load_spritesheet("assets/galaga-spritesheet.png", SPRITE_ATLAS, sc
 player_surface = spritesheet["player"][0]
 player_lazer_surface_frames = spritesheet["player_lazer"]
 
-
+enemy_surface = spritesheet["enemy"][0] # frame 0 of enemy spritesheet
 
 
 
 # Create logic
+    # Players and their lazers
 player_lazers = {}
 player_data = { # This is what I will manipulate to change the game logic "enemy1_data", "lazer3_data" etc...
     "x": 144.0,
@@ -59,11 +77,34 @@ lazers = [
     }
     for _ in range(MAX_LAZERS) # List comprehension for the win!
 ]
+    # Enemies and their lazers
+current_stage = STAGE_1
+enemies = []
+for index, char in enumerate(current_stage):
+    if char == ".":
+        continue # Skip if an empty
+
+    row, col = divmod(index, COL)
+    if char == "B":
+        enemies.append(
+            {
+                "type": char,
+                "col": col,
+                "row": row,
+                "x": START_X + col * STEP_X,
+                "y": START_Y + row * STEP_Y,
+                "state": "formation",
+                "alive": True,
+                "surface": enemy_surface,
+                "object": enemy_surface.get_rect()
+            }
+        )
 
 
 
 
 player_box = pygame.Rect(player_data["x"], player_data["y"], TILE_SIZE, TILE_SIZE)
+
 
 running = True
 while running:
@@ -79,17 +120,31 @@ while running:
 
     # Update game logic
 
-    # Player's direction, the data and then map data onto the collision box and render
-    # sprite at the box's location
+        # Player's direction, the data and then map data onto the collision box and render
+        # sprite at the box's location
     direction = get_movement(allow_y=False, allow_diagonal=False)
     player_data["x"] += direction.x * PLAYER_SPEED * delta
     player_box.x = round(player_data["x"])
+
+        # Enemy logic
+    for enemy in enemies:
+        if enemy["alive"] and enemy["x"] > LEFT_BOUND:
+            enemy["x"] -=
+
 
 
 
     # Draw assets right here
     canvas.fill(SCREEN_COLOR)
+        # Player
     canvas.blit(player_surface, player_box)
+        # Enemies
+    for enemy in enemies:
+        if enemy["alive"]:
+            # Draw them at x and y
+            enemy["object"].x = enemy["x"]
+            enemy["object"].y = enemy["y"]
+            canvas.blit(enemy["surface"], enemy["object"])
 
     # Render Canvas and all assets scaled onto the game window
     pygame.transform.scale(canvas, screen_window.get_size(), screen_window)
