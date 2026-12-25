@@ -12,6 +12,7 @@ SCREEN_COLOR = (23, 26, 38)
 
 PLAYER_SPEED = 180
 MAX_LAZERS = 8
+LAZER_SPEED = 300
 
 # Enemy Grid
 COL = 8
@@ -74,18 +75,20 @@ player_lazers = [
         "frame": 0,
         "collided": False,
         "active": False,
-        "surface": player_lazer_surface_frames
+        "surface": player_lazer_surface_frames,
+        "speed": LAZER_SPEED
     }
     for _ in range(MAX_LAZERS) # List comprehension for the win!
 ]
 def fire(control=pygame.K_SPACE) -> bool: # Firing a lazer logic
-    if pygame.key.get_pressed()[control]:
+    if pygame.key.get_just_pressed()[control]:
         print("fire")
         # spawn a lazer
         for lazer in player_lazers: # Look for the first non active lazer in the list
             if lazer["active"] == False:
                 lazer["active"] = True
-                return True # Return true if found a lazer that is ready to be fired
+                lazer["x"] = player_box.x
+                break
             else:
                 continue
         return False # return false otherwise so we don't spam more lazer sprites than
@@ -141,8 +144,13 @@ while running:
     direction = get_movement(allow_y=False, allow_diagonal=False)
     player_data["x"] += direction.x * PLAYER_SPEED * delta
     player_box.x = round(player_data["x"])
+
         # Fire Lazer
     fire(pygame.K_SPACE)
+    for lazer in player_lazers:
+        if lazer["active"] == True:
+
+            lazer["y"] -= lazer["speed"] * delta
 
 
         # Enemy logic
@@ -166,8 +174,12 @@ while running:
     canvas.blit(player_surface, player_box)
         # Lazers
     for lazer in player_lazers:
+
         if lazer["active"] == True:
-            canvas.blit(lazer["surface"], player_box)
+            current_frame = lazer["frame"]
+            canvas.blit(lazer["surface"][current_frame], (lazer["x"], lazer["y"]))
+
+
         # Enemies
     for enemy in enemies:
         if enemy["alive"]:
