@@ -45,6 +45,9 @@ screen_window = pygame.display.set_mode((WIDTH * SCALE, HEIGHT * SCALE))
 canvas = pygame.Surface((WIDTH, HEIGHT))
 clock = pygame.time.Clock()
 time_elapsed = 0.0
+# TODO Make a score variable and change STAGES at certain scores
+
+
 
 # Setup optional GamePad Controls, otherwise controls are the Arrow Keys and Z, X
 # (geared towards Xbox, 8bitdo pro v3, and trimUI brick)
@@ -56,7 +59,7 @@ player_surface = spritesheet["player"][0]
 player_lazer_surface_frames = spritesheet["player_lazer"]
 
 enemy_surface = spritesheet["enemy"][0] # frame 0 of enemy spritesheet
-
+# TODO Upload Death Star Stage background and reset LEFT and RIGHT bounds to be within it.
 
 
 # Create logic
@@ -178,7 +181,7 @@ while running:
         if lazer["active"] == True:
             current_frame = lazer["frame"]
             canvas.blit(lazer["surface"][current_frame], (lazer["x"], lazer["y"]))
-
+        # TODO lazers deativate if touching a enemy or beyond the screen
 
         # Enemies
     for enemy in enemies:
@@ -187,7 +190,7 @@ while running:
             enemy["object"].x = enemy["x"]
             enemy["object"].y = enemy["y"]
             canvas.blit(enemy["surface"], enemy["object"])
-
+        # TODO if a lazer is touching an enemy, set it's alive to false, and increase score
     # Render Canvas and all assets scaled onto the game window
     pygame.transform.scale(canvas, screen_window.get_size(), screen_window)
 
