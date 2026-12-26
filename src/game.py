@@ -11,7 +11,8 @@ TILE_SIZE = 16
 SCREEN_COLOR = (23, 26, 38)
 
 PLAYER_SPEED = 180
-MAX_LAZERS = 8
+MAX_LAZERS = 1
+ENEMY_LAZER_SPEED = 80
 LAZER_SPEED = 300
 
 # Enemy Grid
@@ -142,7 +143,7 @@ enemy_lazers = [
         "active": False,
         "surface": enemy_lazer_surface_frames,
         "object": enemy_lazer_surface_frames[0].get_rect(topleft=(player_data["x"], player_data["y"])),
-        "speed": LAZER_SPEED
+        "speed": ENEMY_LAZER_SPEED
     }
     for _ in range(MAX_LAZERS) # List comprehension for the win!
 ]
