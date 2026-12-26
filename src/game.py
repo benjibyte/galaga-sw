@@ -233,7 +233,15 @@ while running:
     # Draw assets right here
     canvas.fill(SCREEN_COLOR)
         # Player
-    canvas.blit(player_surface, player_box)
+    if player_data["alive"]:
+        canvas.blit(player_data["surface"], player_box)
+
+
+    if player_data["alive"]:
+        canvas.blit(player_surface, player_box)
+
+
+        # Player Lazers
     for lazer in player_lazers:
         if lazer["active"] == True:
             current_frame = lazer["frame"]
