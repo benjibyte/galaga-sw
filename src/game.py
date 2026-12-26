@@ -73,7 +73,9 @@ player_data = { # This is what I will manipulate to change the game logic "enemy
     "y": 144.0, # These need to be stored as floats for sprite rendering purposes
     "surface": player_surface,
     "lazers": player_lazers,
-    "exploding_state": False
+    "alive": True,
+    "exploding_state": False,
+    "exploding_timer": 0.0
 }
 player_lazers = [
     {
@@ -139,10 +141,14 @@ enemy_lazers = [
         "collided": False,
         "active": False,
         "surface": enemy_lazer_surface_frames,
+        "object": enemy_lazer_surface_frames[0].get_rect(topleft=(player_data["x"], player_data["y"])),
         "speed": LAZER_SPEED
     }
     for _ in range(MAX_LAZERS) # List comprehension for the win!
 ]
+# enemy shooting timers since there is no "fire" function for the enemies
+enemy_shoot_timer = 0.0
+ENEMY_SHOOT_DELAY = 1.0
 
 player_box = pygame.Rect(player_data["x"], player_data["y"], TILE_SIZE, TILE_SIZE)
 
@@ -168,7 +174,7 @@ while running:
     player_data["x"] += direction.x * PLAYER_SPEED * delta
     player_box.x = round(player_data["x"])
 
-        # Fire Lazer
+        # Fire Player Lazer
     fire(pygame.K_SPACE)
     for lazer in player_lazers:
         if lazer["active"] == True:
@@ -176,6 +182,13 @@ while running:
             lazer["y"] -= lazer["speed"] * delta
             lazer["object"].topleft = (lazer["x"], lazer["y"])
             # update the lazer's collision detection box
+
+    # Player If Hit
+    if player_data["exploding_state"]:
+        player_data["exploding_timer"] += delta * 15 # fps
+        if int(player_data["exploding_timer"]) >= len(explosion_surface_frames):
+            player_data["exploding_state"] = False
+
 
         # Enemy logic
     hit_wall = False
@@ -194,6 +207,21 @@ while running:
 
     if hit_wall:
         enemy_direction *= -1
+
+        # Enemy Shoot logic
+    enemy_shoot_timer += delta
+    if enemy_shoot_timer >= ENEMY_SHOOT_DELAY:
+        enemy_shoot_timer = 0.0
+        alive_enemies = [e for e in enemies if e["alive"]]
+        if alive_enemies:
+            shooter = random.choice(alive_enemies)
+            for lazer in enemy_lazers:
+                if not lazer["active"]:
+                    lazer["active"] = True
+                    lazer["x"] = shooter["x"]
+                    lazer["y"] = shooter["y"]
+                    lazer["object"].topleft = (shooter["x"], shooter["y"])
+                    break
 
 
 
@@ -238,9 +266,13 @@ while running:
         elif enemy["exploding_state"]:
             frame = int(enemy["exploding_timer"])
             canvas.blit(explosion_surface_frames[frame], enemy["object"])
+
         # Enemy Lazers on player
     for lazer in enemy_lazers:
-        pass
+        if lazer["active"] == True:
+            lazer["y"] += lazer["speed"] * delta
+            lazer["object"].topleft = (round(lazer["x"]), round(lazer["y"]))
+
 
     # Render Canvas and all assets scaled onto the game window
     pygame.transform.scale(canvas, screen_window.get_size(), screen_window)
