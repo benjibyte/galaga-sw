@@ -279,7 +279,24 @@ while running:
             canvas.blit(explosion_surface_frames[frame], enemy["object"])
 
         # Enemy Lazers on player
-    
+    for lazer in enemy_lazers:
+        if lazer["active"] == True:
+            current_frame = lazer["frame"]
+            canvas.blit(lazer["surface"][current_frame], (lazer["x"], lazer["y"]))
+
+            if lazer["y"] > HEIGHT: # If enemy lazer passes the bottom of the screen, deactivate it
+                lazer["active"] = False
+                continue
+
+            if player_data["alive"] == True and lazer["object"].colliderect(player_box):
+                player_data["alive"] = False # TODO refactor this to incorporate "Health points" instead
+                player_data["exploding_state"] = True
+                player_data["exploding_timer"] = 0.0
+
+                lazer["activate"] = False
+                lazer["x"] = -16
+                lazer["y"] = 16
+                lazer["object"].topleft = (lazer["x"], lazer["y"])
 
     # Render Canvas and all assets scaled onto the game window
     pygame.transform.scale(canvas, screen_window.get_size(), screen_window)
