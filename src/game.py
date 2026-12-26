@@ -1,5 +1,5 @@
 import pygame
-import math
+import random
 from assets import *
 from topdown_player_movement import *
 
@@ -58,7 +58,10 @@ spritesheet = load_spritesheet("assets/galaga-spritesheet.png", SPRITE_ATLAS, sc
 player_surface = spritesheet["player"][0]
 player_lazer_surface_frames = spritesheet["player_lazer"]
 
+explosion_surface_frames = spritesheet["explosion"]
+
 enemy_surface = spritesheet["enemy"][0] # frame 0 of enemy spritesheet
+enemy_lazer_surface_frames = spritesheet["enemy_lazer"] # TODO Fully animate the enemy lazer sprite
 # TODO Upload Death Star Stage background and reset LEFT and RIGHT bounds to be within it.
 
 
@@ -79,6 +82,8 @@ player_lazers = [
         "collided": False,
         "active": False,
         "surface": player_lazer_surface_frames,
+        "object": player_lazer_surface_frames[0].get_rect(topleft=(player_data["x"], player_data["y"])),
+        # Start the lazer's collision at the player
         "speed": LAZER_SPEED
     }
     for _ in range(MAX_LAZERS) # List comprehension for the win!
@@ -121,8 +126,19 @@ for index, char in enumerate(current_stage):
             }
         )
 
-
-
+    # Lazer time!
+enemy_lazers = [
+    {
+        "x": (enemy := random.choice(enemies))["x"],
+        "y": enemy["y"],
+        "frame": 0,
+        "collided": False,
+        "active": False,
+        "surface": enemy_lazer_surface_frames,
+        "speed": LAZER_SPEED
+    }
+    for _ in range(MAX_LAZERS) # List comprehension for the win!
+]
 
 player_box = pygame.Rect(player_data["x"], player_data["y"], TILE_SIZE, TILE_SIZE)
 
@@ -154,7 +170,8 @@ while running:
         if lazer["active"] == True:
 
             lazer["y"] -= lazer["speed"] * delta
-
+            lazer["object"].topleft = (lazer["x"], lazer["y"])
+            # update the lazer's collision detection box
 
         # Enemy logic
     for enemy in enemies:
@@ -170,6 +187,10 @@ while running:
 
 
 
+    # update game level 1 -> 2, 2 -> 3, 3 -> BATTLE_STATION
+    if len(enemies) <= 0 and current_stage == STAGE_1:
+        current_stage = STAGE_2
+
 
     # Draw assets right here
     canvas.fill(SCREEN_COLOR)
@@ -181,7 +202,18 @@ while running:
         if lazer["active"] == True:
             current_frame = lazer["frame"]
             canvas.blit(lazer["surface"][current_frame], (lazer["x"], lazer["y"]))
-        # TODO lazers deativate if touching a enemy or beyond the screen
+
+        if lazer["y"] < 0:
+            lazer["alive"] = False
+            lazer["active"] = False
+            lazer["x"] = -16 # Put the lazer away off screen until next use
+            lazer["y"] = 16
+            continue
+
+        # Check for any enemy collision
+        for enemy in enemies:
+            if enemy["alive"] and lazer["box"].colliderect(enemy["object"]):
+
 
         # Enemies
     for enemy in enemies:
@@ -191,8 +223,12 @@ while running:
             enemy["object"].y = enemy["y"]
             canvas.blit(enemy["surface"], enemy["object"])
         # TODO if a lazer is touching an enemy, set it's alive to false, and increase score
+
     # Render Canvas and all assets scaled onto the game window
     pygame.transform.scale(canvas, screen_window.get_size(), screen_window)
+
+    for lazer in enemy_lazers:
+        pass
 
     pygame.display.flip()
     clock.tick(60)

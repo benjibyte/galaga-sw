@@ -1,5 +1,6 @@
 import pygame 
 
+
 PLAYER_SPRITE_X = 0
 PLAYER_SPRITE_Y = 0
 PLAYER_LAZER_SPRITE_X = (32, 48, 64, 80, 96) # The Lazers have multiple frames so we store multiple X's
@@ -7,6 +8,11 @@ PLAYER_LAZER_SPRITE_Y = 0 # The Lazer frames are all on one row.
 
 ENEMY_SPRITE_X = 16
 ENEMY_SPRITE_Y = 0
+ENEMY_LAZER_SPRITE_X = (128, 144)
+ENEMY_LAZER_SPRITE_Y = 0 # These frames are also on one row
+
+EXPLOSION_X = (0, 16, 32, 48, 64)
+EXPLOSION_Y = 16
 
 TILE_SIZE = 16
 
@@ -19,7 +25,18 @@ SPRITE_ATLAS = { # Tuple per frame
         (PLAYER_LAZER_SPRITE_X[2], PLAYER_LAZER_SPRITE_Y, TILE_SIZE, TILE_SIZE),
         (PLAYER_LAZER_SPRITE_X[3], PLAYER_LAZER_SPRITE_Y, TILE_SIZE, TILE_SIZE),
         (PLAYER_LAZER_SPRITE_X[4], PLAYER_LAZER_SPRITE_Y, TILE_SIZE, TILE_SIZE),
-        ]
+        ],
+    "enemy_lazer": [
+        (ENEMY_LAZER_SPRITE_X[0], ENEMY_LAZER_SPRITE_Y, TILE_SIZE, TILE_SIZE),# FRAME 1
+        (ENEMY_LAZER_SPRITE_X[1], ENEMY_LAZER_SPRITE_Y, TILE_SIZE, TILE_SIZE)
+    ],
+    "explosion": [
+        (EXPLOSION_X[0], EXPLOSION_Y),
+        (EXPLOSION_X[1], EXPLOSION_Y),
+        (EXPLOSION_X[2], EXPLOSION_Y),
+        (EXPLOSION_X[3], EXPLOSION_Y),
+        (EXPLOSION_X[4], EXPLOSION_Y)
+    ]
 }
 
 
