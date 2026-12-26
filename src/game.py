@@ -92,7 +92,7 @@ player_lazers = [
     for _ in range(MAX_LAZERS) # List comprehension for the win!
 ]
 def fire(control=pygame.K_SPACE) -> bool: # Firing a lazer logic
-    if pygame.key.get_just_pressed()[control]:
+    if pygame.key.get_just_pressed()[control] and player_data["alive"] == True:
         # spawn a lazer
 
         for lazer in player_lazers: # Look for the first non active lazer in the list
@@ -222,6 +222,10 @@ while running:
                     lazer["y"] = shooter["y"]
                     lazer["object"].topleft = (shooter["x"], shooter["y"])
                     break
+    for lazer in enemy_lazers:
+        if lazer["active"]:
+            lazer["y"] += lazer["speed"] * delta
+            lazer["object"].topleft = (round(lazer["x"]), round(lazer["y"]))
 
 
 
