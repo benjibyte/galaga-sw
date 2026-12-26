@@ -235,6 +235,9 @@ while running:
         # Player
     if player_data["alive"]:
         canvas.blit(player_data["surface"], player_box)
+    elif player_data["exploding_state"]:
+        frame = int(player_data["exploding_timer"])
+        canvas.blit(explosion_surface_frames[frame], player_box)
 
 
     if player_data["alive"]:
@@ -276,11 +279,7 @@ while running:
             canvas.blit(explosion_surface_frames[frame], enemy["object"])
 
         # Enemy Lazers on player
-    for lazer in enemy_lazers:
-        if lazer["active"] == True:
-            lazer["y"] += lazer["speed"] * delta
-            lazer["object"].topleft = (round(lazer["x"]), round(lazer["y"]))
-
+    
 
     # Render Canvas and all assets scaled onto the game window
     pygame.transform.scale(canvas, screen_window.get_size(), screen_window)
