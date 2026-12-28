@@ -1,5 +1,7 @@
 import pygame
 import random
+import math
+
 from assets import *
 from topdown_player_movement import *
 
@@ -9,6 +11,7 @@ HEIGHT = 180
 SCALE = 2
 TILE_SIZE = 16
 SCREEN_COLOR = (23, 26, 38)
+
 
 PLAYER_SPEED = 180
 MAX_LAZERS = 1
@@ -32,11 +35,13 @@ STAGE_2 = (
     "...BB..."
 )
 CENTER_COL = (COL - 1) / 2.0
-RIGHT_BOUND = 304
-LEFT_BOUND = 16
+RIGHT_BOUND = 255
+LEFT_BOUND = 48
 enemy_direction = 1 # postive 1 for right, and negative one for left
 enemy_speed = 1
 score = 0
+scroll = 0
+
 
 # Pygame settings
 pygame.init()
@@ -56,6 +61,8 @@ time_elapsed = 0.0
 
 # Load assets
 spritesheet = load_spritesheet("assets/galaga-spritesheet.png", SPRITE_ATLAS, scale=1)
+# The below is the backgroud, separate from the above spritesheet
+background = pygame.image.load("assets/battle-station-background.png").convert()
 player_surface = spritesheet["player"][0]
 player_lazer_surface_frames = spritesheet["player_lazer"]
 
@@ -64,6 +71,8 @@ explosion_surface_frames = spritesheet["explosion"]
 enemy_surface = spritesheet["enemy"][0] # frame 0 of enemy spritesheet
 enemy_lazer_surface_frames = spritesheet["enemy_lazer"] # TODO Fully animate the enemy lazer sprite
 # TODO Upload Death Star Stage background and reset LEFT and RIGHT bounds to be within it.
+#tiles for background scrolling
+tiles_scroll = math.ceil(HEIGHT / background.get_height() + 1)
 
 
 # Create logic
@@ -153,6 +162,7 @@ ENEMY_SHOOT_DELAY = 1.0
 
 player_box = pygame.Rect(player_data["x"], player_data["y"], TILE_SIZE, TILE_SIZE)
 
+
 # GAME LOOP
 running = True
 while running:
@@ -171,8 +181,15 @@ while running:
 
         # Player's direction, the data and then map data onto the collision box and render
         # sprite at the box's location
+
+
     direction = get_movement(allow_y=False, allow_diagonal=False)
-    player_data["x"] += direction.x * PLAYER_SPEED * delta
+
+    if (player_data["alive"] and player_data["x"] >= LEFT_BOUND) and direction.x == -1:
+        player_data["x"] += direction.x * PLAYER_SPEED * delta
+    elif (player_data["alive"] and player_data["x"] <= RIGHT_BOUND) and direction.x == 1:
+        player_data["x"] += direction.x * PLAYER_SPEED * delta
+
     player_box.x = round(player_data["x"])
 
         # Fire Player Lazer
@@ -237,6 +254,21 @@ while running:
 
     # Draw assets right here
     canvas.fill(SCREEN_COLOR)
+
+    # Game Background
+    i = 0
+    while (i < tiles_scroll):
+        canvas.blit(background, (0, (background.get_height() * i) - background.get_height() + scroll))
+        i += 1
+    scroll += 1 # Scroll speed!
+
+    # Reset the scroll
+    if abs(scroll) >= background.get_height():
+        scroll = 0
+
+
+
+
         # Player
     if player_data["alive"]:
         canvas.blit(player_data["surface"], player_box)
