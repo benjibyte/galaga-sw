@@ -235,14 +235,13 @@ while running:
     swoop_timer += delta
     if swoop_timer >= SWOOP_DELAY:
         swoop_timer = 0.0
-        in_formation = [e for e in enemies if e["alive"] and e["state"] == "formation"]
         if in_formation:
             diver = random.choice(in_formation)
             diver["state"] = "swooping"
             diver["swoop_t"] = 0.0
-        
 
-        # Enemy logic
+
+    # Update enemy positions
     hit_wall = False
     for enemy in enemies:
         if enemy["alive"]:
