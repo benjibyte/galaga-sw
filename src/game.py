@@ -131,9 +131,12 @@ for index, char in enumerate(current_stage):
                 "type": char,
                 "col": col,
                 "row": row,
-                "x": START_X + col * STEP_X,
-                "y": START_Y + row * STEP_Y,
-                "state": "formation",
+                "x": float(START_X + col * STEP_X),
+                "y": float(START_Y + row * STEP_Y),
+                "home_x": float(START_X + col * STEP_X),
+                "home_y": float(START_Y + row * STEP_Y),
+                "state": "formation", # "swooping" or "returning" 
+                "swoop_t": 0.0,
                 "alive": True,
                 "surface": enemy_surface,
                 "exploding_state": False,
@@ -208,10 +211,26 @@ while running:
             player_data["exploding_state"] = False
 
 
+    # Trigger enemy swoop
+    swoop_timer += delta
+    if swoop_timer >= SWOOP_DELAY:
+        swoop_timer = 0.0
+        in_formation = [e for e in enemeies if e["alive"] and e["state"] == "formation"]
+        if in_formation:
+            diver = random.choice(in_formation)
+            diver["state"] = "swooping"
+            diver["swoop_t"] = 0.0
+        
+
         # Enemy logic
     hit_wall = False
     for enemy in enemies:
         if enemy["alive"]:
+            # always shift enemy originap spot in formation
+            enemy["home_x"] ++ enemy_direction * enemy_speed
+            if enemy["home_x"] <= LEFT_BOUND or enemy["home_x"] >= RIGHT_BOUND:
+                hit_wall = True
+
             enemy["x"] += enemy_direction * enemy_speed
             enemy["object"].x = round(enemy["x"])
             enemy["object"].y = round (enemy["y"])
