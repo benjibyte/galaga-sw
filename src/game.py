@@ -40,6 +40,8 @@ LEFT_BOUND = 48
 enemy_direction = 1 # postive 1 for right, and negative one for left
 enemy_speed = 1
 enemy_return_speed = 110
+grid_offset_x = 0.0
+ENEMY_SPEED = 45.0
 score = 0
 scroll = 0
 scroll_speed = 2
@@ -224,7 +226,7 @@ while running:
     # bounce back and forth
     in_formation = [e for e in enemies if e["alive"] and e["state"] == "formation"]
     if in_formation:
-        lfetmost = min(e["home_x"] + grid_offset_x for e in in_formation)
+        leftmost = min(e["home_x"] + grid_offset_x for e in in_formation)
         rightmost = max(e["home_x"] + grid_offset_x for e in in_formation)
         if leftmost <= LEFT_BOUND:
             enemy_direction = 1
@@ -273,8 +275,8 @@ while running:
                     enemy["y"] = target_y
                     enemy["state"] = "formation"
                 else:
-                    enemy["x"] = (dx / dist) * enemy_return_speed * delta
-                    enemy["y"] = (dy / dist) * enemy_return_speed * delta
+                    enemy["x"] += (dx / dist) * enemy_return_speed * delta
+                    enemy["y"] += (dy / dist) * enemy_return_speed * delta
 
             enemy["object"].x = round(enemy["x"])
             enemy["object"].y = round(enemy["y"])
