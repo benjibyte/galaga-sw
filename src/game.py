@@ -39,6 +39,7 @@ RIGHT_BOUND = 255
 LEFT_BOUND = 48
 enemy_direction = 1 # postive 1 for right, and negative one for left
 enemy_speed = 1
+enemy_return_speed = 110
 score = 0
 scroll = 0
 scroll_speed = 2
@@ -246,29 +247,34 @@ while running:
     for enemy in enemies:
         if enemy["alive"]:
             # always shift enemy originap spot in formation
-            enemy["home_x"] ++ enemy_direction * enemy_speed
-            if enemy["home_x"] <= LEFT_BOUND or enemy["home_x"] >= RIGHT_BOUND:
-                hit_wall = True
+            target_x = enemy["home_x"] + grid_offset_x
+            target_y = enemy["home_y"]
+
 
             if enemy["state"] == "formation":
-                enemy["x"] = enemy["home_x"]
-                enemy["y"] = enemy["home_y"]
+                enemy["x"] = target_x
+                enemy["y"] = target_y
 
             elif enemy["state"] == "swooping":
                 enemy["swoop_t"] += delta
-                enemy["x"] = enemy["home_x"] + math.sin(enemy["swoop_t"] * swoop_freq) * swoop_amp # 5, and 20, are the frequency, and the amplitude respectively
+                enemy["x"] = target_x + math.sin(enemy["swoop_t"] * swoop_freq) * swoop_amp # 5, and 20, are the frequency, and the amplitude respectively
                 enemy["y"] += swoop_stretch * delta
                 if enemy["y"] >= swoop_distance:
                     enemy["state"] = "returning"
 
             elif enemy["state"] == "returning":
-                enemy["swoop_t"] += delta
-                enemy["x"] = enemy["home_x"] + math.sin(enemy["swoop_t"] * swoop_freq) * swoop_amp
-                enemy["y"] -= swoop_stretch * delta
-                if enemy["y"] <=enemy["home_y"]:
-                    enemy["x"] = enemy["home_x"]
-                    enemy["y"] = enemy["home_y"]
+                # smoothly interpolate and scoot the enemy back to it's rigid formation position
+                dx = target_x - enemy["x"]
+                dy = target_y - enemy["y"]
+                dist = math.hypot(dx, dy)
+
+                if dist < 3.0:
+                    enemy["x"] = target_x
+                    enemy["y"] = target_y
                     enemy["state"] = "formation"
+                else:
+                    enemy["x"] = (dx / dist) * enemy_return_speed * delta
+                    enemy["y"] = (dy / dist) * enemy_return_speed * delta
 
             enemy["object"].x = round(enemy["x"])
             enemy["object"].y = round(enemy["y"])
