@@ -11,10 +11,10 @@ HEIGHT = 180
 SCALE = 2
 TILE_SIZE = 16
 SCREEN_COLOR = (23, 26, 38)
-
+ANIMATION_SPEED = 15
 
 PLAYER_SPEED = 180
-MAX_LAZERS = 1
+MAX_LAZERS = 3
 ENEMY_LAZER_SPEED = 110
 LAZER_SPEED = 300
 
@@ -23,10 +23,10 @@ COL = 8
 START_X, START_Y = 96, 16
 STEP_X, STEP_Y = 16, 16
 STAGE_1 = (
-    "B......B" # Large string containing wave/stage data for enemies. 8x4 grid. 32 total
-    "B.BBBB.B"
-    "B..BB..B"
-    "........"
+    "B.B.B.B." # Large string containing wave/stage data for enemies. 8x4 grid. 32 total
+    ".B.B.B.B"
+    "B.B.B.B."
+    ".B.B.B.B"
 )
 STAGE_2 = (
     "B.B..B.B" # Large string containing wave/stage data for enemies. 8x4 grid. 32 total
@@ -162,6 +162,12 @@ enemy_lazers = [
 # enemy shooting timers since there is no "fire" function for the enemies
 enemy_shoot_timer = 0.0
 ENEMY_SHOOT_DELAY = 1.0
+swoop_timer = 0.0
+SWOOP_DELAY = 3.0
+swoop_freq = 2
+swoop_amp = 30
+swoop_stretch = 70
+swoop_distance = 160
 
 player_box = pygame.Rect(player_data["x"], player_data["y"], TILE_SIZE, TILE_SIZE)
 
@@ -211,11 +217,25 @@ while running:
             player_data["exploding_state"] = False
 
 
+    # Move entire formation of enemies
+    grid_offset_x += enemy_direction * ENEMY_SPEED * delta
+    
+    # bounce back and forth
+    in_formation = [e for e in enemies if e["alive"] and e["state"] == "formation"]
+    if in_formation:
+        lfetmost = min(e["home_x"] + grid_offset_x for e in in_formation)
+        rightmost = max(e["home_x"] + grid_offset_x for e in in_formation)
+        if leftmost <= LEFT_BOUND:
+            enemy_direction = 1
+        elif rightmost >= RIGHT_BOUND:
+            enemy_direction = -1
+
+
     # Trigger enemy swoop
     swoop_timer += delta
     if swoop_timer >= SWOOP_DELAY:
         swoop_timer = 0.0
-        in_formation = [e for e in enemeies if e["alive"] and e["state"] == "formation"]
+        in_formation = [e for e in enemies if e["alive"] and e["state"] == "formation"]
         if in_formation:
             diver = random.choice(in_formation)
             diver["state"] = "swooping"
@@ -231,19 +251,37 @@ while running:
             if enemy["home_x"] <= LEFT_BOUND or enemy["home_x"] >= RIGHT_BOUND:
                 hit_wall = True
 
-            enemy["x"] += enemy_direction * enemy_speed
+            if enemy["state"] == "formation":
+                enemy["x"] = enemy["home_x"]
+                enemy["y"] = enemy["home_y"]
+
+            elif enemy["state"] == "swooping":
+                enemy["swoop_t"] += delta
+                enemy["x"] = enemy["home_x"] + math.sin(enemy["swoop_t"] * swoop_freq) * swoop_amp # 5, and 20, are the frequency, and the amplitude respectively
+                enemy["y"] += swoop_stretch * delta
+                if enemy["y"] >= swoop_distance:
+                    enemy["state"] = "returning"
+
+            elif enemy["state"] == "returning":
+                enemy["swoop_t"] += delta
+                enemy["x"] = enemy["home_x"] + math.sin(enemy["swoop_t"] * swoop_freq) * swoop_amp
+                enemy["y"] -= swoop_stretch * delta
+                if enemy["y"] <=enemy["home_y"]:
+                    enemy["x"] = enemy["home_x"]
+                    enemy["y"] = enemy["home_y"]
+                    enemy["state"] = "formation"
+
             enemy["object"].x = round(enemy["x"])
-            enemy["object"].y = round (enemy["y"])
-            if enemy["x"] <= LEFT_BOUND or enemy["x"] >= RIGHT_BOUND:
-                hit_wall = True
+            enemy["object"].y = round(enemy["y"])
+        
 
         elif enemy["exploding_state"]:
             enemy["exploding_timer"] += delta * 15 # 15 FPS explosion speed
             if int(enemy["exploding_timer"]) >= len(explosion_surface_frames):
                 enemy["exploding_state"] = False
-
     if hit_wall:
         enemy_direction *= -1
+
 
         # Enemy Shoot logic
     enemy_shoot_timer += delta
