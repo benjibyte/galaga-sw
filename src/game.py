@@ -15,7 +15,7 @@ SCREEN_COLOR = (23, 26, 38)
 
 PLAYER_SPEED = 180
 MAX_LAZERS = 1
-ENEMY_LAZER_SPEED = 80
+ENEMY_LAZER_SPEED = 110
 LAZER_SPEED = 300
 
 # Enemy Grid
@@ -41,11 +41,13 @@ enemy_direction = 1 # postive 1 for right, and negative one for left
 enemy_speed = 1
 score = 0
 scroll = 0
-
+scroll_speed = 2
 
 # Pygame settings
 pygame.init()
-    # Scaled game window
+pygame.mixer.init()
+
+# Scaled game window
 screen_window = pygame.display.set_mode((WIDTH * SCALE, HEIGHT * SCALE))
     # The pixel art canvas
 canvas = pygame.Surface((WIDTH, HEIGHT))
@@ -65,15 +67,13 @@ spritesheet = load_spritesheet("assets/galaga-spritesheet.png", SPRITE_ATLAS, sc
 background = pygame.image.load("assets/battle-station-background.png").convert()
 player_surface = spritesheet["player"][0]
 player_lazer_surface_frames = spritesheet["player_lazer"]
-
 explosion_surface_frames = spritesheet["explosion"]
-
 enemy_surface = spritesheet["enemy"][0] # frame 0 of enemy spritesheet
 enemy_lazer_surface_frames = spritesheet["enemy_lazer"] # TODO Fully animate the enemy lazer sprite
-# TODO Upload Death Star Stage background and reset LEFT and RIGHT bounds to be within it.
-#tiles for background scrolling
 tiles_scroll = math.ceil(HEIGHT / background.get_height() + 1)
 
+    # Load music and sound efffects
+explode_sound = pygame.mixer.Sound("assets/8bit_bomb_explosion.wav") 
 
 # Create logic
     # Players and their lazers
@@ -260,7 +260,7 @@ while running:
     while (i < tiles_scroll):
         canvas.blit(background, (0, (background.get_height() * i) - background.get_height() + scroll))
         i += 1
-    scroll += 1 # Scroll speed!
+    scroll += scroll_speed # Scroll speed!
 
     # Reset the scroll
     if abs(scroll) >= background.get_height():
@@ -291,8 +291,10 @@ while running:
                 lazer["active"] = False
                 continue
 
+            # enemy hit!
             for enemy in enemies:
                 if enemy["alive"] and lazer["object"].colliderect(enemy["object"]):
+                    explode_sound.play()
                     enemy["alive"] = False
                     enemy["exploding_state"] = True
                     enemy["exploding_timer"] = 0.0
@@ -328,6 +330,7 @@ while running:
             if player_data["alive"] == True and lazer["object"].colliderect(player_box):
                 player_data["alive"] = False # TODO refactor this to incorporate "Health points" instead
                 player_data["exploding_state"] = True
+                explode_sound.play()
                 player_data["exploding_timer"] = 0.0
 
                 lazer["activate"] = False
